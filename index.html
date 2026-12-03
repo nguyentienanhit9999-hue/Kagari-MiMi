@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<meta name="description" content="Công cụ quản lý hồ sơ và bằng chứng báo cáo thủ công">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Kagari MiMi</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151d31;--panel2:#202b43;--text:#edf2ff;--muted:#9ba9c5;--accent:#ff9a42;--line:#2d3a56;--good:#43c98a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#273653 0,transparent 34%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{padding:24px 18px 16px;max-width:760px;margin:auto}h1{font-size:24px;margin:0 0 5px}header p{color:var(--muted);margin:0}
+main{max-width:760px;margin:auto;padding:0 14px 36px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 12px 30px #0002}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.muted{color:var(--muted)}label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
+input,select,textarea{width:100%;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:11px;padding:12px;font:inherit;outline:none}textarea{min-height:80px;resize:vertical}
+.field{flex:1;min-width:125px}.btn{border:0;border-radius:12px;padding:12px 15px;background:var(--accent);color:#231507;font-weight:750;font:inherit;cursor:pointer}.btn.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.btn.danger{background:#7e2d3a;color:white}
+.progress{height:11px;border-radius:99px;background:#293650;overflow:hidden;margin:12px 0}.bar{height:100%;width:0;background:linear-gradient(90deg,#ff9a42,#ffd078);transition:width .2s}
+.task{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}.task:last-child{border:0}.task input{width:19px;height:19px;margin:1px 0;accent-color:var(--good)}
+.case{border:1px solid var(--line);border-radius:13px;padding:12px;margin-top:10px}.case h3{font-size:16px;margin:0 0 5px}.pill{font-size:12px;color:#ffd19f;background:#563719;padding:4px 8px;border-radius:99px}
+.small{font-size:12px}.hidden{display:none!important}.notice{background:#33271b;border:1px solid #76512b;color:#ffdbb4;padding:11px 13px;border-radius:12px;font-size:13px;line-height:1.45}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:14px}
+</style>
+</head>
+<body>
+<header>
+ <div class="row between"><div><h1>🌸 Kagari MiMi</h1><p id="subtitle">Quản lý hồ sơ và bằng chứng báo cáo thủ công</p></div>
+ <select id="lang" style="width:auto;min-width:92px" aria-label="Language"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="zh">中文</option><option value="ja">日本語</option></select></div>
+</header>
+<main>
+ <div class="notice" id="notice">Ứng dụng không tự đăng nhập, không thu thập cookie và không tự gửi báo cáo. Chỉ lưu thông tin/bằng chứng để bạn tự kiểm tra và thao tác trên Facebook.</div>
+ <section class="card">
+  <div class="row between"><strong id="newTitle">＋ Tạo hồ sơ mới</strong><span class="pill" id="saved">Lưu trên thiết bị</span></div>
+  <label for="target" id="targetLabel">Link trang cá nhân / Trang</label><input id="target" placeholder="https://www.facebook.com/...">
+  <div class="row">
+   <div class="field"><label for="kind" id="kindLabel">Loại nội dung</label><select id="kind"><option>Trang cá nhân</option><option>Trang</option><option>Bài viết</option><option>Khác</option></select></div>
+   <div class="field"><label for="reason" id="reasonLabel">Lý do cần xem xét</label><select id="reason"><option>Giả mạo / mạo danh</option><option>Quấy rối</option><option>Nội dung đáng ngờ</option><option>Khác / cần kiểm tra</option></select></div>
+  </div>
+  <label for="notes" id="notesLabel">Ghi chú / mô tả bằng chứng</label><textarea id="notes" placeholder="Ghi lại nội dung quan sát được, thời điểm và lý do..."></textarea>
+  <label for="evidence" id="evidenceLabel">Đính kèm bằng chứng (ảnh, PDF, TXT; tối đa 2 MB/tệp)</label><input id="evidence" type="file" accept="image/*,.pdf,.txt" multiple>
+  <div id="files" class="small muted"></div>
+  <div class="row" style="margin-top:14px"><button class="btn" id="save">Lưu hồ sơ</button><button class="btn secondary" id="reset">Xóa nội dung nhập</button></div>
+ </section>
+ <section class="card">
+  <div class="row between"><strong id="progressTitle">Tiến trình kiểm tra thủ công</strong><b id="percent">0%</b></div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div id="tasks">
+   <label class="task"><input type="checkbox"><span>Kiểm tra đường dẫn và đúng đối tượng</span></label>
+   <label class="task"><input type="checkbox"><span>Đối chiếu nội dung với lý do báo cáo</span></label>
+   <label class="task"><input type="checkbox"><span>Lưu bằng chứng liên quan</span></label>
+   <label class="task"><input type="checkbox"><span>Đọc lại thông tin để tránh báo cáo nhầm</span></label>
+   <label class="task"><input type="checkbox"><span>Tự gửi báo cáo qua giao diện chính thức nếu có căn cứ</span></label>
+  </div>
+  <p class="small muted" id="taskHint">Tích các bước đã hoàn thành để cập nhật phần trăm.</p>
+ </section>
+ <section class="card">
+  <div class="row between"><strong id="historyTitle">Hồ sơ đã lưu</strong><div class="row"><button class="btn secondary small" id="export">Xuất sao lưu</button><button class="btn secondary small" id="importBtn">Nhập</button><input id="importFile" type="file" accept="application/json" class="hidden"></div></div>
+  <div id="history" class="muted small">Chưa có hồ sơ.</div>
+ </section>
+ <footer>Kagari MiMi · Dữ liệu lưu cục bộ trên thiết bị của bạn</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const translations={
+vi:{subtitle:"Quản lý hồ sơ và bằng chứng báo cáo thủ công",notice:"Ứng dụng không tự đăng nhập, không thu thập cookie và không tự gửi báo cáo. Chỉ lưu thông tin/bằng chứng để bạn tự kiểm tra và thao tác trên Facebook.",newTitle:"＋ Tạo hồ sơ mới",targetLabel:"Link trang cá nhân / Trang",kindLabel:"Loại nội dung",reasonLabel:"Lý do cần xem xét",notesLabel:"Ghi chú / mô tả bằng chứng",evidenceLabel:"Đính kèm bằng chứng (ảnh, PDF, TXT; tối đa 2 MB/tệp)",save:"Lưu hồ sơ",reset:"Xóa nội dung nhập",progressTitle:"Tiến trình kiểm tra thủ công",taskHint:"Tích các bước đã hoàn thành để cập nhật phần trăm.",historyTitle:"Hồ sơ đã lưu",empty:"Chưa có hồ sơ.",saved:"Lưu trên thiết bị",done:"Đã lưu",open:"Mở",del:"Xóa",kind:["Trang cá nhân","Trang","Bài viết","Khác"],reason:["Giả mạo / mạo danh","Quấy rối","Nội dung đáng ngờ","Khác / cần kiểm tra"],tasks:["Kiểm tra đường dẫn và đúng đối tượng","Đối chiếu nội dung với lý do báo cáo","Lưu bằng chứng liên quan","Đọc lại thông tin để tránh báo cáo nhầm","Tự gửi báo cáo qua giao diện chính thức nếu có căn cứ"],need:"Hãy nhập đường dẫn hoặc mô tả trước khi lưu."},
+en:{subtitle:"Organize cases and evidence for manual review",notice:"This app does not log in, collect cookies, or submit reports automatically. It only stores notes and evidence for your own review.",newTitle:"＋ New case",targetLabel:"Profile / Page URL",kindLabel:"Content type",reasonLabel:"Reason to review",notesLabel:"Notes / evidence description",evidenceLabel:"Attach evidence (image, PDF, TXT; max 2 MB each)",save:"Save case",reset:"Clear form",progressTitle:"Manual review progress",taskHint:"Check completed steps to update progress.",historyTitle:"Saved cases",empty:"No saved cases.",saved:"Saved on device",done:"Saved",open:"Open",del:"Delete",kind:["Profile","Page","Post","Other"],reason:["Impersonation","Harassment","Suspicious content","Other / review"],tasks:["Verify the URL and target","Compare content with the stated concern","Save relevant evidence","Review details to avoid mistaken reports","Submit manually through the official interface if justified"],need:"Enter a URL or description first."},
+zh:{subtitle:"手动整理案件和证据",notice:"此应用不会登录、收集 Cookie 或自动提交举报。它只保存备注和证据供你自行检查。",newTitle:"＋ 新建记录",targetLabel:"个人主页 / 专页链接",kindLabel:"内容类型",reasonLabel:"检查原因",notesLabel:"备注 / 证据说明",evidenceLabel:"添加证据（图片、PDF、TXT；每个最多 2 MB）",save:"保存记录",reset:"清空输入",progressTitle:"手动检查进度",taskHint:"勾选已完成的步骤以更新进度。",historyTitle:"已保存记录",empty:"暂无记录。",saved:"保存在设备",done:"已保存",open:"打开",del:"删除",kind:["个人主页","专页","帖子","其他"],reason:["冒充身份","骚扰","可疑内容","其他 / 待检查"],tasks:["确认链接和对象","核对内容与举报原因","保存相关证据","复核信息以避免误报","如有依据，通过官方界面手动提交"],need:"请先输入链接或说明。"},
+ja:{subtitle:"手動確認用のケースと証拠を整理",notice:"このアプリはログイン、Cookie収集、自動報告を行いません。メモと証拠を保存し、自分で確認するためのものです。",newTitle:"＋ 新しい記録",targetLabel:"プロフィール / ページ URL",kindLabel:"コンテンツ種類",reasonLabel:"確認理由",notesLabel:"メモ / 証拠の説明",evidenceLabel:"証拠を添付（画像、PDF、TXT；各2 MBまで）",save:"記録を保存",reset:"入力を消去",progressTitle:"手動確認の進捗",taskHint:"完了した項目にチェックを入れてください。",historyTitle:"保存済み記録",empty:"記録はありません。",saved:"端末に保存",done:"保存しました",open:"開く",del:"削除",kind:["プロフィール","ページ","投稿","その他"],reason:["なりすまし","嫌がらせ","不審なコンテンツ","その他 / 要確認"],tasks:["URLと対象を確認","内容と理由を照合","関連する証拠を保存","誤った報告を避けるため再確認","根拠があれば公式画面から手動で送信"],need:"先にURLまたは説明を入力してください。"}
+};
+let lang=localStorage.getItem("rm_lang")||"vi", cases=JSON.parse(localStorage.getItem("rm_cases")||"[]"), attached=[];
+function applyLang(){let t=translations[lang];$("lang").value=lang;["subtitle","notice","newTitle","targetLabel","kindLabel","reasonLabel","notesLabel","evidenceLabel","save","reset","progressTitle","taskHint","historyTitle"].forEach(k=>$(k).textContent=t[k]);$("saved").textContent=t.saved;let kinds=$("kind"),reasons=$("reason");[...kinds.options].forEach((o,i)=>o.textContent=t.kind[i]);[...reasons.options].forEach((o,i)=>o.textContent=t.reason[i]);[...$("tasks").querySelectorAll("span")].forEach((s,i)=>s.textContent=t.tasks[i]);render();}
+function persist(){localStorage.setItem("rm_cases",JSON.stringify(cases));}
+function resetForm(){["target","notes","evidence"].forEach(id=>$(id).value="");$("files").textContent="";attached=[];}
+$("evidence").addEventListener("change",async e=>{attached=[];for(const f of e.target.files){if(f.size>2*1024*1024){alert(f.name+" > 2 MB");continue;}attached.push({name:f.name,type:f.type,data:await new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)})});}$("files").textContent=attached.map(x=>x.name).join(" · ");});
+$("save").onclick=()=>{let target=$("target").value.trim(),notes=$("notes").value.trim();if(!target&&!notes){alert(translations[lang].need);return;}cases.unshift({id:Date.now(),target,kind:$("kind").value,reason:$("reason").value,notes,files:attached,created:new Date().toISOString()});persist();render();resetForm();};
+$("reset").onclick=resetForm;
+function render(){let t=translations[lang];$("history").innerHTML=cases.length?"":t.empty;cases.forEach(c=>{let d=document.createElement("div");d.className="case";let h=document.createElement("h3");h.textContent=c.target||"Không có URL";let p=document.createElement("p");p.className="small muted";p.textContent=c.kind+" · "+c.reason+" · "+new Date(c.created).toLocaleString();let n=document.createElement("p");n.textContent=c.notes||"";let r=document.createElement("div");r.className="row";let open=document.createElement("button");open.className="btn secondary small";open.textContent=t.open;open.onclick=()=>{ $("target").value=c.target;$("kind").value=c.kind;$("reason").value=c.reason;$("notes").value=c.notes;attached=c.files||[];$("files").textContent=attached.map(x=>x.name).join(" · ");window.scrollTo({top:0,behavior:"smooth"});};let del=document.createElement("button");del.className="btn danger small";del.textContent=t.del;del.onclick=()=>{cases=cases.filter(x=>x.id!==c.id);persist();render();};r.append(open,del);d.append(h,p,n);if(c.files?.length){let f=document.createElement("p");f.className="small muted";f.textContent="📎 "+c.files.map(x=>x.name).join(", ");d.append(f);}d.append(r);$("history").append(d);});}
+function progress(){let all=[...$("tasks").querySelectorAll("input")],n=all.filter(x=>x.checked).length,p=Math.round(n/all.length*100);$("bar").style.width=p+"%";$("percent").textContent=p+"%";} $("tasks").addEventListener("change",progress);
+$("lang").onchange=e=>{lang=e.target.value;localStorage.setItem("rm_lang",lang);applyLang();};
+$("export").onclick=()=>{let blob=new Blob([JSON.stringify(cases,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="report-desk-backup.json";a.click();URL.revokeObjectURL(a.href);};
+$("importBtn").onclick=()=>$("importFile").click();
+$("importFile").onchange=async e=>{try{let data=JSON.parse(await e.target.files[0].text());if(!Array.isArray(data))throw 0;cases=[...data,...cases];persist();render();}catch(_){alert("Invalid backup file");}e.target.value="";};
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+applyLang();progress();
+</script>
+</body></html>
